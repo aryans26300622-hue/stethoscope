@@ -40,9 +40,25 @@ function runInfoChecks(data, now = Date.now()) {
   ];
 }
 
+// ⭐ Points per check (total 100)
+const WEIGHTS = {
+  "No sensitive files committed": 30,
+  "README exists": 20,
+  "No junk files committed": 15,
+  "Active in the last 90 days": 15,
+  ".gitignore exists": 10,
+  "LICENSE exists": 5,
+  "Live demo / website link set": 5,
+};
+
 function getScore(checks) {
-  const passed = checks.filter((c) => c.pass).length;
-  return Math.round((passed / checks.length) * 100);
+  const total = checks.reduce((sum, c) => sum + WEIGHTS[c.check], 0);
+  const earned = checks.reduce((sum, c) => sum + (c.pass ? WEIGHTS[c.check] : 0), 0);
+  const score = Math.round((earned / total) * 100);
+
+  // ⭐ A leaked secret can never look healthy
+  const leaked = checks.some((c) => c.check === "No sensitive files committed" && !c.pass);
+  return leaked ? Math.min(score, 50) : score;
 }
 
 module.exports = { runFileChecks, runInfoChecks, getScore };
