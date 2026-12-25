@@ -148,6 +148,9 @@ function showResults(checks) {
     list.appendChild(item);
   }
   body.appendChild(list);
+  const open = el("a", "rhp-open", "Open in Stethoscope");
+  open.href = "repohealth://open?repo=" + encodeURIComponent(currentKey);
+  body.appendChild(open);
 }
 
 // ⭐ Turn error codes into friendly messages
