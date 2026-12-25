@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
 const { scanMany } = require("../../packages/core/batch");
+const { addToHistory } = require("../../packages/core/history");
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -12,7 +13,11 @@ function createWindow() {
 }
 
 // ⭐ The window asks, the main process does the scanning
-ipcMain.handle("scan", (event, lines, token) => scanMany(lines, { token }));
+ipcMain.handle("scan", async (event, lines, token) => {
+  const results = await scanMany(lines, { token });
+  const file = path.join(app.getPath("userData"), "history.json");
+  return addToHistory(file, results);
+});
 
 app.whenReady().then(createWindow);
 app.on("window-all-closed", () => app.quit());

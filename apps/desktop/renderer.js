@@ -16,6 +16,11 @@ function notes(result) {
   const text = failed.length ? "Failed: " + failed.join(", ") : "All checks passed";
   return result.incomplete ? text + " (incomplete scan)" : text;
 }
+function changeText(change) {
+  if (change === undefined) return "-";
+  if (change === null) return "New";
+  return change > 0 ? "+" + change : String(change);
+}
 
 button.addEventListener("click", async () => {
   const lines = document.getElementById("links").value.split("\n").filter((l) => l.trim());
@@ -29,7 +34,7 @@ button.addEventListener("click", async () => {
     const results = await window.stethoscope.scan(lines, document.getElementById("token").value.trim());
     for (const result of results) {
       const row = rows.insertRow();
-      for (const value of [result.name, result.score ?? "-", notes(result)]) {
+          for (const value of [result.name, result.score ?? "-", changeText(result.change), notes(result)]) {
         row.insertCell().textContent = value;
       }
     }
