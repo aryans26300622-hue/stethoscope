@@ -45,3 +45,21 @@ button.addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+const exportButton = document.getElementById("export");
+
+// Only allow export when there is a ranking on screen
+button.addEventListener("click", () => (exportButton.disabled = true));
+new MutationObserver(() => (exportButton.disabled = !rows.children.length))
+  .observe(rows, { childList: true });
+
+exportButton.addEventListener("click", async () => {
+  document.getElementById("report-info").textContent =
+    "Exported " + new Date().toLocaleString() +
+    ". Scores measure repository health, not a person's skill.";
+  try {
+    const saved = await window.stethoscope.exportPdf();
+    statusText.textContent = saved ? "PDF saved" : "Export cancelled";
+  } catch (err) {
+    statusText.textContent = "Export failed: " + err.message;
+  }
+});
