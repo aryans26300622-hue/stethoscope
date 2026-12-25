@@ -10,13 +10,20 @@
     button { margin: 12px 0; padding: 8px 20px; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+    #report-info { display: none; }
+    @media print {
+      textarea, input, button, #status { display: none; }
+      #report-info { display: block; }
+    }
   </style>
 </head>
 <body>
   <h1>Stethoscope</h1>
+  <p id="report-info"></p>
   <textarea id="links" placeholder="One repo per line: owner/repo or a GitHub link"></textarea>
   <input id="token" type="password" placeholder="GitHub token (optional)">
   <button id="scan">Scan and rank</button>
+  <button id="export" disabled>Export PDF</button>
   <span id="status"></span>
   <table>
     <thead><tr><th>Repo</th><th>Score</th><th>Change</th><th>Notes</th></tr></thead>
