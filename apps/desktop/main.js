@@ -12,7 +12,7 @@ function createWindow() {
 }
 
 // ⭐ The window asks, the main process does the scanning
-ipcMain.handle("scan", (event, lines) => scanMany(lines));
+ipcMain.handle("scan", (event, lines, token) => scanMany(lines, { token }));
 
 app.whenReady().then(createWindow);
 app.on("window-all-closed", () => app.quit());
