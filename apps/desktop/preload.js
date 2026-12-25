@@ -4,4 +4,5 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("stethoscope", {
   exportPdf: () => ipcRenderer.invoke("export-pdf"),
   scan: (lines, token) => ipcRenderer.invoke("scan", lines, token),
+  onOpenRepo: (callback) => ipcRenderer.on("open-repo", (event, repo) => callback(repo)),
 });

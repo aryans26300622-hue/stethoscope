@@ -63,3 +63,10 @@ exportButton.addEventListener("click", async () => {
     statusText.textContent = "Export failed: " + err.message;
   }
 });
+// A repo sent by the extension is added to the box, not scanned automatically
+window.stethoscope.onOpenRepo((repo) => {
+  const box = document.getElementById("links");
+  const lines = box.value.split("\n").filter((l) => l.trim());
+  if (!lines.includes(repo)) lines.push(repo);
+  box.value = lines.join("\n");
+});
