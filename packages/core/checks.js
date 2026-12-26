@@ -61,4 +61,5 @@ function getScore(checks) {
   return leaked ? Math.min(score, 50) : score;
 }
 
-module.exports = { runFileChecks, runInfoChecks, getScore };
+// Node uses this line; the extension skips it
+if (typeof module !== "undefined") module.exports = { runFileChecks, runInfoChecks, getScore };
