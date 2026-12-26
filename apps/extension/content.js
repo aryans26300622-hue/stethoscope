@@ -5,8 +5,7 @@ const RESERVED = [
   "pricing", "new"
 ];
 
-// ⭐ Folders that hold test data, not real project secrets
-const SAFE_DIRS = ["fixtures", "__fixtures__", "test", "tests", "__tests__", "example", "examples", "sample", "samples"];
+
 
 // ---------- Reading the page ----------
 
@@ -36,49 +35,6 @@ async function fetchTree({ owner, repo }, branch) {
   if (!res.ok) throw new Error("HTTP_" + res.status);
   return res.json();
 }
-
-// ---------- Checks ----------
-
-function inSafeDir(path) {
-  const folders = path.toLowerCase().split("/").slice(0, -1);
-  return folders.some((d) => SAFE_DIRS.includes(d));
-}
-
-// ⭐ Every check returns { check, pass, found }
-function runFileChecks(paths) {
-  const rootFiles = paths.filter((p) => !p.includes("/")).map((p) => p.toLowerCase());
-  const fileName = (p) => p.split("/").pop().toLowerCase();
-
-  const sensitive = paths.filter((p) => {
-    if (inSafeDir(p)) return false;
-    const f = fileName(p);
-    const isEnv = f === ".env" || (f.startsWith(".env.") && !/\.(example|sample|template)$/.test(f));
-    return isEnv || /\.(pem|p12|pfx)$/.test(f) || f === "id_rsa";
-  });
-
-  const junk = paths.filter((p) => {
-    const parts = p.split("/");
-    return parts.includes("node_modules") || fileName(p) === ".ds_store" || fileName(p) === "thumbs.db";
-  });
-
-  return [
-    { check: "README exists", pass: rootFiles.some((f) => f.startsWith("readme")) },
-    { check: "LICENSE exists", pass: rootFiles.some((f) => /^(license|licence|copying)/.test(f)) },
-    { check: ".gitignore exists", pass: rootFiles.includes(".gitignore") },
-    { check: "No sensitive files committed", pass: sensitive.length === 0, found: sensitive.slice(0, 5).join(", ") },
-    { check: "No junk files committed", pass: junk.length === 0, found: junk.slice(0, 5).join(", ") },
-  ];
-}
-
-// ⭐ Checks that use the repo info we already fetched (no extra API call)
-function runInfoChecks(data) {
-  const daysSincePush = (Date.now() - new Date(data.pushed_at).getTime()) / (1000 * 60 * 60 * 24);
-  return [
-    { check: "Active in the last 90 days", pass: daysSincePush <= 90 },
-    { check: "Live demo / website link set", pass: Boolean(data.homepage && data.homepage.trim()) },
-  ];
-}
-
 
 // ⭐ One short "how to fix" tip per check (shown only when the check fails)
 const FIXES = {
@@ -131,8 +87,7 @@ function showMessage(text) {
 }
 
 function showResults(checks) {
-  const passed = checks.filter((c) => c.pass).length;
-  const score = Math.round((passed / checks.length) * 100);
+  const score = getScore(checks);
   const level = score >= 80 ? "rhp-good" : score >= 50 ? "rhp-ok" : "rhp-bad";
 
   const body = createPanel();
